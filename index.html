@@ -842,7 +842,7 @@ function finished(n){
 function mark(label){
   const was = labelOf(cur);
   labels[items[cur].target_id] = {label, ts:Date.now(), annotator};
-  if(was === null) sinceExport++;          // only new work needs backing up
+  if(was === null){ sinceExport++; sinceUpload++; }   // only new work needs backing up
   stamps.push(Date.now());
   if(stamps.length > 25) stamps.shift();   // pace reflects the last stretch only
 
@@ -854,7 +854,20 @@ function mark(label){
     if(p === -1) view = "done"; else { cur = p; toast("Kembali ke butir yang belum dijawab."); }
   }
   save();
-  if(sinceExport >= 50){
+
+  // Quiet background send. Failures say nothing: the annotator can do nothing
+  // useful about one mid-item, and the next batch carries the same work again.
+  // What they must not miss is a failure at export, and that one does speak up.
+  const done = Object.keys(labels).length;
+  if(UPLOAD_URL && !uploading && done >= uploadTarget){
+    uploading = true;
+    uploadTarget = done + UPLOAD_EVERY;
+    sendToServer().then(()=>{ sinceUpload = 0; render(); })
+                  .catch(()=>{})
+                  .finally(()=>{ uploading = false; });
+  }
+
+  if(!UPLOAD_URL && sinceExport >= 50){
     sinceExport = 0;
     toast("50 butir lagi selesai — saat yang baik untuk mengekspor cadangan.", 4200);
   }
@@ -911,6 +924,83 @@ const TASKS = [
   {name:"Koreksi latih — ronde 2", file:"targets_correct_round2.jsonl", ds:"correct", n:1229},
 ];
 
+/* Optional auto-upload. Leave UPLOAD_URL empty and everything below is inert:
+   the page behaves exactly as it did, export writes a file, and the annotator
+   sends it. Filled in, each batch goes to the Apps Script endpoint instead,
+   and a failure falls back to writing the file. Every upload carries the whole
+   session so far, so a dropped one costs nothing -- the next replaces it. */
+const UPLOAD_URL   = "";   // the Apps Script /exec URL
+const UPLOAD_KEY   = "";   // must equal SECRET in Code.gs
+const UPLOAD_EVERY = 25;   // also send quietly after this many new labels
+
+// sinceUpload counts work NOT yet confirmed as received, so it falls only on a
+// success. uploadTarget paces the attempts themselves, so a run of failures
+// retries every UPLOAD_EVERY items rather than on every single one.
+let sinceUpload = 0, uploadedAt = 0, uploadedN = 0;
+let uploading = false, uploadTarget = UPLOAD_EVERY;
+
+function uploadBody(){
+  return JSON.stringify({
+    key: UPLOAD_KEY, annotator, dataset,
+    total: items.length, ts: Date.now(),
+    labels: items.filter(it=>labels[it.target_id]).map(it=>({
+      target_id: it.target_id, token: it.token, upos: it.upos, text: it.text,
+      label: labels[it.target_id].label,
+      annotator: labels[it.target_id].annotator || annotator,
+      ts: labels[it.target_id].ts || null,
+      kbbi_checked: !!kbbiChecked[it.target_id]
+    }))
+  });
+}
+
+// A <script> load is not subject to CORS, so this is how the page gets an
+// answer it can actually read back from the server.
+function jsonp(url, ms = 15000){
+  return new Promise((resolve, reject) => {
+    const cb = "__mipvu_cb_" + Math.random().toString(36).slice(2);
+    const s  = document.createElement("script");
+    let settled = false;
+    const done = (err, val) => {
+      if(settled) return; settled = true;
+      clearTimeout(timer); delete window[cb]; s.remove();
+      err ? reject(err) : resolve(val);
+    };
+    const timer = setTimeout(() => done(new Error("server tidak menjawab")), ms);
+    window[cb]  = v => done(null, v);
+    s.onerror   = () => done(new Error("server tidak dapat dihubungi"));
+    s.src = url + (url.indexOf("?") === -1 ? "?" : "&") + "callback=" + cb;
+    document.head.appendChild(s);
+  });
+}
+
+/* Apps Script answers a POST with a redirect that carries no CORS headers, so
+   the browser will not let the page read the reply -- it fails the whole
+   request instead. The post therefore goes out blind ("no-cors"), and then the
+   page ASKS the server how many labels it now holds. Confirmation comes from
+   the server's own count of what it stored, which is stronger evidence than a
+   200 would have been: it proves the write landed, not merely that the request
+   arrived. A short count is treated as a failure. */
+async function sendToServer(){
+  const payload = uploadBody();
+  const n = JSON.parse(payload).labels.length;
+
+  await fetch(UPLOAD_URL, {
+    method:"POST", mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: payload
+  });
+
+  const res = await jsonp(UPLOAD_URL
+    + "?key="   + encodeURIComponent(UPLOAD_KEY)
+    + "&count=" + encodeURIComponent(annotator)
+    + "&ds="    + encodeURIComponent(dataset));
+
+  if(!res || typeof res.n !== "number") throw new Error("jawaban server tidak terbaca");
+  if(res.n < n) throw new Error(`server baru menyimpan ${res.n} dari ${n}`);
+  uploadedAt = Date.now(); uploadedN = res.n;
+  return res;
+}
+
 /* Saving a generated file works two ways. Opened as a local file the anchor
    download works as it always has. Opened from a hosted page the frame is not
    allowed to download on its own, so the host saves it for us -- and its
@@ -932,6 +1022,29 @@ async function exportJSON(){
     kbbi_checked: !!kbbiChecked[it.target_id]
   }));
   if(!out.length){ toast("Belum ada yang dianotasi."); return; }
+
+  // Upload first when it is configured. Only a confirmed success skips the
+  // file: anything else writes it, so a failure can never silently leave the
+  // annotator with no copy and nothing sent.
+  //
+  // The reason for the message is carried rather than announced here. A toast
+  // shown now would be replaced moments later by the one about the saved file,
+  // leaving the annotator reading "exported" and never learning they still
+  // have to send it. Every message below ends with this instead.
+  let failed = "";
+  if(UPLOAD_URL){
+    try{
+      await sendToServer();
+      sinceExport = 0; sinceUpload = 0;
+      toast(`${out.length} label terkirim. Tidak perlu mengirim berkas apa pun.`, 6000);
+      render();
+      return;
+    }catch(err){
+      failed = ` Pengiriman otomatis gagal (${err.message}), jadi berkas ini `
+             + `harus Anda kirim sendiri lewat email.`;
+    }
+  }
+
   const body = out.map(o=>JSON.stringify(o)).join("\n");
   const stem = {correct:"corrected", practice:"practice"}[dataset] || "gold";
   const name = `${stem}_${(annotator||"anon").replace(/\W+/g,"_")}.jsonl`;
@@ -943,13 +1056,14 @@ async function exportJSON(){
       await HOST.save({filename: name + ".txt", data: body});
       sinceExport = 0;
       toast(`${out.length} label diekspor sebagai ${name}.txt — ada di folder Downloads. `
-            + `Kirimkan berkas itu apa adanya, tanpa diganti nama atau diedit.`, 9000);
+            + `Kirimkan berkas itu apa adanya, tanpa diganti nama atau diedit.`
+            + failed, failed ? 12000 : 9000);
     }catch(err){
       const code = (err && err.code) || "unavailable";
       toast(code === "declined"
         ? "Ekspor dibatalkan. Hasil masih tersimpan, coba lagi kapan saja."
         : `Ekspor gagal (${code}). Hasil masih tersimpan — coba lagi, atau buka `
-          + `halaman ini di komputer.`, 8000);
+          + `halaman ini di komputer.` + failed, failed ? 12000 : 8000);
     }
     return;
   }
@@ -959,7 +1073,7 @@ async function exportJSON(){
   a.download = name;
   a.click();
   sinceExport = 0;
-  toast(`${out.length} label diekspor.`);
+  toast(`${out.length} label diekspor.` + failed, failed ? 12000 : 4000);
 }
 
 /* --------------------------- wiring ---------------------------- */
@@ -1085,7 +1199,10 @@ document.addEventListener("change", e=>{
 
 // warn only if there is unexported work
 window.addEventListener("beforeunload", e=>{
-  if(items.length && sinceExport > 0){ e.preventDefault(); e.returnValue = ""; }
+  // With uploading on, what matters is work not yet received, not work not yet
+  // exported -- otherwise the page nags about a file nobody needs to save.
+  const unsent = UPLOAD_URL ? sinceUpload : sinceExport;
+  if(items.length && unsent > 0){ e.preventDefault(); e.returnValue = ""; }
 });
 
 render();
