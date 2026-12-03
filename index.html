@@ -228,6 +228,7 @@ function datasetFrom(name){
   const f = String(name || "").toLowerCase();
   if(f.includes("correct"))  return "correct";
   if(f.includes("tiebreak")) return "tiebreak";
+  if(f.includes("practice")) return "practice";
   return "gold";
 }
 // "gold" keeps the original key shape so sessions saved before this change
@@ -575,7 +576,8 @@ function render(){
   const pending = countBy(l => l === null);
   const unsure  = countBy(l => l === "unsure");
   fill.style.height = (100*done/n) + "%";
-  const TASK = {gold:"", tiebreak:" · tiebreak", correct:" · koreksi latih"};
+  const TASK = {gold:"", tiebreak:" · tiebreak", correct:" · koreksi latih",
+                practice:" · latihan"};
   document.getElementById("who").textContent =
     (annotator ? " · " + annotator : "") + (TASK[dataset] || "");
   const pace = paceText(pending);
@@ -747,22 +749,33 @@ function startScreen(){
         berkas hasil. Pakai nama yang berbeda dari anotator lain.</label>
       <input type="text" id="nm" placeholder="mis. Fadli" value="${esc(annotator)}">
     </div>
-    <div class="fld">
+    ${BUNDLED ? `<div class="fld">
+      <label>Pilih tugas Anda</label>
+      ${TASKS.map(t=>`<button class="btn task" data-task="${t.file}" data-ds="${t.ds}"
+        >${esc(t.name)} <span class="pace">· ${t.n} butir</span></button>`).join("")}
+      <p class="help" style="margin:10px 0 0">Tekan satu, dan butir-butirnya langsung
+        dimuat. Tidak perlu berkas apa pun.</p>
+    </div>
+    <details class="fld"><summary class="pace">atau muat berkas sendiri</summary>
+      <input type="file" id="f" accept=".jsonl,.json,.txt" style="margin-top:10px">
+    </details>` : `<div class="fld">
       <label for="f">Berkas target — <code>targets_gold.jsonl</code> dari folder <code>data/final/</code></label>
       <input type="file" id="f" accept=".jsonl,.json,.txt">
-    </div>
+    </div>`}
     <hr class="hr">
     <div class="help">
       <p><b>Pekerjaan Anda tersimpan otomatis</b> setiap kali Anda menjawab, jadi tab boleh
-         ditutup kapan saja. Tidak ada data yang dikirim ke mana pun.</p>
+         ditutup kapan saja. Halaman ini hanya mengunduh daftar butir di awal; setelah itu
+         tidak ada yang dikirim ke mana pun. Jawaban Anda tetap di perangkat ini sampai
+         Anda sendiri mengekspor dan mengirimkannya.</p>
       <p><b>Cek kamus setiap kali ragu.</b> Menentukan makna dasar sebuah kata adalah
          langkah tersulit di sini, dan kamus memang bagian dari prosedurnya — bukan jalan
          pintas. Bagian tersulitnya biasanya menebak <i>akar katanya</i>, dan itu yang
          dibantu alat ini: menekan chip menyalin akar kata tersebut, lalu Anda boleh
          membukanya lewat KBBI mana pun yang jalan di tempat Anda.</p>
       <p><b>Penyimpanan peramban bukan cadangan.</b> Membersihkan data situs atau memakai
-         jendela penyamaran akan menghapusnya. Ekspor <code>.jsonl</code> di akhir setiap
-         sesi dan simpan ke <code>data/final/</code>.</p>
+         jendela penyamaran akan menghapusnya. Tekan <b>Ekspor</b> di akhir setiap sesi
+         dan simpan berkasnya — kirimkan yang terakhir setelah semua butir selesai.</p>
     </div>
     <hr class="hr">
     <div class="fld">
@@ -876,6 +889,18 @@ function leave(){
   items = []; cur = 0; view = "item"; render();
 }
 
+/* The target lists ship with the page, so an annotator picks a task instead of
+   being sent a file. fetch() cannot read a sibling file over file://, so when
+   the page is opened as a local file the picker is hidden and the file input
+   stands in its place -- one page, both ways. */
+const BUNDLED = location.protocol === "http:" || location.protocol === "https:";
+const TASKS = [
+  {name:"Latihan kalibrasi",   file:"practice_54.jsonl",       ds:"practice",n:54},
+  {name:"Set emas — 500 baru", file:"targets_gold_new500.jsonl",   ds:"gold",    n:500},
+  {name:"Set emas — 800 penuh",file:"targets_gold_800.jsonl",      ds:"gold",    n:800},
+  {name:"Koreksi latih — ronde 2", file:"targets_correct_round2.jsonl", ds:"correct", n:1229},
+];
+
 /* Saving a generated file works two ways. Opened as a local file the anchor
    download works as it always has. Opened from a hosted page the frame is not
    allowed to download on its own, so the host saves it for us -- and its
@@ -898,7 +923,7 @@ async function exportJSON(){
   }));
   if(!out.length){ toast("Belum ada yang dianotasi."); return; }
   const body = out.map(o=>JSON.stringify(o)).join("\n");
-  const stem = dataset === "correct" ? "corrected" : "gold";
+  const stem = {correct:"corrected", practice:"practice"}[dataset] || "gold";
   const name = `${stem}_${(annotator||"anon").replace(/\W+/g,"_")}.jsonl`;
 
   if(HOST === undefined) await hostReady;
@@ -955,41 +980,71 @@ document.addEventListener("keydown", e=>{
   }
 });
 
+// A name is required, not defaulted. Exports are named after it, so two people
+// who both skipped it would write the same filename and the second would
+// silently overwrite the first one's work.
+function requireName(){
+  const nm = document.getElementById("nm");
+  const typed = nm ? nm.value.trim() : "";
+  if(!typed){
+    if(nm){ nm.focus(); nm.style.borderColor = "var(--amber)"; }
+    toast("Isi nama Anda dulu — berkas hasil diberi nama sesuai itu, dan dua orang tanpa nama akan saling menimpa.", 6000);
+    return null;
+  }
+  return typed;
+}
+
+const parseJsonl = txt => txt.split(/\r?\n/).filter(Boolean)
+  .map(l=>{ try{return JSON.parse(l)}catch(_){return null} }).filter(Boolean);
+
+// Adopt a target list, restoring any session this annotator already has for
+// this task. `annotator` and `dataset` must both be set first, because the
+// storage key is built from the pair.
+function startWith(parsed){
+  if(!parsed.length){ toast("Tidak ada butir yang terbaca."); return; }
+  const existing = localStorage.getItem(keyFor(annotator));
+  items = parsed;
+  let at;
+  if(existing){
+    try{
+      const d = JSON.parse(existing);
+      labels = d.labels || {};
+      kbbiChecked = d.kbbiChecked || {};
+      at = d.cur;
+      toast(`Melanjutkan ${annotator} — ${Object.keys(labels).length} butir sudah selesai.`, 4000);
+    }catch(_){ labels = {}; kbbiChecked = {}; }
+  } else { labels = {}; kbbiChecked = {}; }
+  resumeAt(at); save(); render();
+}
+
+document.addEventListener("click", async e=>{
+  const b = e.target.closest ? e.target.closest("button.task") : null;
+  if(!b) return;
+  const typed = requireName();
+  if(!typed) return;
+  annotator = typed;
+  dataset = b.dataset.ds;
+  const was = b.innerHTML;
+  b.disabled = true; b.textContent = "Memuat…";
+  try{
+    const r = await fetch("data/" + b.dataset.task, {cache:"no-store"});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    startWith(parseJsonl(await r.text()));
+  }catch(err){
+    b.disabled = false; b.innerHTML = was;
+    toast(`Gagal memuat butir (${err.message}). Periksa sambungan Anda, lalu coba lagi.`, 7000);
+  }
+});
+
 document.addEventListener("change", e=>{
   // load the target list
   if(e.target.id === "f"){
-    const nm = document.getElementById("nm");
-    const typed = nm ? nm.value.trim() : "";
-    // A name is required, not defaulted. Exports are named after it, so
-    // two people who both skipped it would write the same filename and
-    // the second would silently overwrite the first one's work.
-    if(!typed){
-      e.target.value = "";
-      if(nm){ nm.focus(); nm.style.borderColor = "var(--amber)"; }
-      toast("Isi nama Anda dulu — berkas hasil diberi nama sesuai itu, dan dua orang tanpa nama akan saling menimpa.", 6000);
-      return;
-    }
+    const typed = requireName();
+    if(!typed){ e.target.value = ""; return; }
     annotator = typed;
     dataset = datasetFrom(e.target.files[0] && e.target.files[0].name);
-    const existing = localStorage.getItem(keyFor(annotator));
     const fr = new FileReader();
-    fr.onload = () => {
-      const parsed = fr.result.split(/\r?\n/).filter(Boolean)
-        .map(l=>{ try{return JSON.parse(l)}catch(_){return null} }).filter(Boolean);
-      if(!parsed.length){ toast("Tidak ada butir yang terbaca di berkas itu."); return; }
-      items = parsed;
-      let at;
-      if(existing){
-        try{
-          const d = JSON.parse(existing);
-          labels = d.labels || {};
-          kbbiChecked = d.kbbiChecked || {};
-          at = d.cur;
-          toast(`Melanjutkan ${annotator} — ${Object.keys(labels).length} butir sudah selesai.`, 4000);
-        }catch(_){ labels = {}; kbbiChecked = {}; }
-      } else { labels = {}; kbbiChecked = {}; }
-      resumeAt(at); save(); render();
-    };
+    fr.onload = () => startWith(parseJsonl(fr.result));
     fr.readAsText(e.target.files[0]);
   }
   // restore labels from a previously exported file

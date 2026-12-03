@@ -8,25 +8,39 @@ Open it here: https://fadlu.github.io/mipvu-annotator/
 
 ## How it works
 
-The page holds no data. An annotator opens it, types their name, and loads a
-`.jsonl` file of target tokens that is sent to them separately. Progress is
-kept in the browser's own storage under a key derived from the annotator's
-name and the task, so a session survives closing the tab. Pressing *Ekspor*
+An annotator opens the page, types their name, and taps the task they were
+asked to do. The target list loads from `data/`, so there is no file to send
+or open. Progress is kept in the browser's own storage under a key derived
+from the annotator's name and the task, so a session survives closing the tab
+and two tasks under one name never overwrite each other. Pressing *Ekspor*
 hands back one `.jsonl` line per labelled token.
 
-Nothing is uploaded. The page makes no network requests of any kind, which is
-why it works equally well saved to a phone and opened offline.
+Nothing an annotator does is uploaded. The page fetches its target list and
+then talks to no server at all; the labels never leave the device until the
+annotator exports them and sends the file on deliberately.
+
+Opened as a local file instead of over the web, the task buttons are hidden,
+because a page on `file://` cannot read a sibling file. A file input stands in
+their place and the tool behaves as it always did — one page, both ways.
 
 ## Tasks
 
-The filename decides the task, so one annotator can do several without their
-sessions colliding:
+| Task | Items | Storage namespace | Export prefix |
+|------|------:|-------------------|---------------|
+| Calibration practice | 54 | `practice::` | `practice_` |
+| Gold benchmark, new items | 500 | *(default)* | `gold_` |
+| Gold benchmark, all items | 800 | *(default)* | `gold_` |
+| Training corrections, round 2 | 1,229 | `correct::` | `corrected_` |
 
-| Filename contains | Task                        | Export prefix |
-|-------------------|-----------------------------|---------------|
-| `correct`         | training-set corrections    | `corrected_`  |
-| `tiebreak`        | tie-breaking round          | `gold_`       |
-| anything else     | gold benchmark              | `gold_`       |
+A hand-loaded file is routed by its name: one containing `correct`,
+`tiebreak` or `practice` takes that task, anything else the gold benchmark.
+
+## Data
+
+`data/` holds the target lists and no annotation whatsoever — see
+[`data/SOURCE.md`](data/SOURCE.md) for provenance, licensing and exactly what
+each record contains. The poems are from IndoPuisi via NusaCrowd, published
+under the MIT License.
 
 ## Exporting
 
