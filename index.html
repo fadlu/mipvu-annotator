@@ -754,7 +754,8 @@ function startScreen(){
       ${TASKS.map(t=>`<button class="btn task" data-task="${t.file}" data-ds="${t.ds}"
         >${esc(t.name)} <span class="pace">· ${t.n} butir</span></button>`).join("")}
       <p class="help" style="margin:10px 0 0">Tekan satu, dan butir-butirnya langsung
-        dimuat. Tidak perlu berkas apa pun.</p>
+        dimuat. Tidak perlu berkas apa pun. &nbsp;<a href="Panduan_Anotasi.pdf"
+        target="_blank" rel="noopener">Baca panduannya →</a></p>
     </div>
     <details class="fld"><summary class="pace">atau muat berkas sendiri</summary>
       <input type="file" id="f" accept=".jsonl,.json,.txt" style="margin-top:10px">
