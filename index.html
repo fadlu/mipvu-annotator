@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anotasi MIPVU — Gold Set</title>
+<style>
+  /* ------------------------------------------------------------------
+     A reading room, not a form.
+
+     The verse is the only loud thing on the page; everything else is
+     hairlines and small sans. Geometry is deliberately rigid — the
+     stanza block holds a fixed height and the keys never move — because
+     at 300 repetitions a layout that shifts under the hand is what makes
+     the work tiring. Progress lives in the left gutter as a rule that
+     fills downward, so it can be glanced at rather than watched.
+
+     Typefaces are whatever the machine already has: this runs from
+     file:// and may well be offline, so nothing is fetched.
+  -------------------------------------------------------------------*/
+  :root{
+    --paper:#F3F3EF; --field:#FFFFFF; --ink:#1B1D22; --muted:#6E7177; --faint:#9A9DA2;
+    --rule:#DCDCD4; --rule-soft:#E8E8E1;
+    --indigo:#2A3E8C;   --indigo-soft:#E3E7F5;
+    --graphite:#484B53; --graphite-soft:#E6E7E8;
+    --teal:#1C6B66;     --teal-soft:#DCEDEB;
+    --amber:#8A6214;    --amber-soft:#F2EADA;
+    --serif:Constantia,"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:ui-sans-serif,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+    --paper:#16181C; --field:#1C1F25; --ink:#E6E7E4; --muted:#949AA2; --faint:#6C7079;
+    --rule:#2F333B; --rule-soft:#24272D;
+    --indigo:#93A7EC;   --indigo-soft:#222A46;
+    --graphite:#B2B7C0; --graphite-soft:#272A31;
+    --teal:#5FC4BC;     --teal-soft:#15302E;
+    --amber:#D9B069;    --amber-soft:#2C2416;
+  }}
+  :root[data-theme="dark"]{
+    --paper:#16181C; --field:#1C1F25; --ink:#E6E7E4; --muted:#949AA2; --faint:#6C7079;
+    --rule:#2F333B; --rule-soft:#24272D;
+    --indigo:#93A7EC;   --indigo-soft:#222A46;
+    --graphite:#B2B7C0; --graphite-soft:#272A31;
+    --teal:#5FC4BC;     --teal-soft:#15302E;
+    --amber:#D9B069;    --amber-soft:#2C2416;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--sans);
+       -webkit-font-smoothing:antialiased}
+  :focus-visible{outline:2px solid var(--indigo);outline-offset:2px;border-radius:3px}
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+
+  .wrap{max-width:712px;margin:0 auto;padding:0 24px 110px}
+  .shell{position:relative;padding-left:32px;min-height:70vh}
+  .shell::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--rule)}
+  #fill{position:absolute;left:0;top:0;width:2px;height:0;background:var(--indigo);
+        transition:height .4s cubic-bezier(.33,1,.68,1)}
+
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+       flex-wrap:wrap;padding:30px 0 0}
+  .top h1{font:600 14px var(--sans);margin:0;color:var(--ink)}
+  .who{font-size:12.5px;color:var(--faint)}
+  .tally{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .tally b{font:600 17px var(--serif);color:var(--ink);margin-right:1px}
+  .pace{color:var(--faint)}
+
+  /* --- the stanza ------------------------------------------------ */
+  .stanza{min-height:208px;display:flex;flex-direction:column;justify-content:center;
+          padding:30px 0 4px}
+  .v{font-family:var(--serif);font-size:18px;line-height:1.6;color:var(--faint);min-height:1.6em}
+  .v.now{font-size:30px;line-height:1.42;color:var(--ink);margin:14px 0;letter-spacing:-.005em}
+  /* An annotator's underscore, not a highlighter. text-decoration is
+     used rather than a box-shadow so the mark survives a line wrap. */
+  .t{font-weight:600;text-decoration:underline;text-decoration-color:var(--indigo);
+     text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-skip-ink:none}
+  .fresh{animation:rise .16s cubic-bezier(.33,1,.68,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .ask{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+  .ask i{font-family:var(--serif);font-style:normal;font-weight:600;font-size:15px;color:var(--ink)}
+  .ask s{text-decoration:none;color:var(--faint)}
+
+  /* --- keys ------------------------------------------------------- */
+  .keys{display:flex;flex-wrap:wrap;gap:8px}
+  .keys+.keys{margin-top:8px}
+  .key{display:inline-flex;align-items:center;gap:9px;font:500 14.5px/1 var(--sans);
+       padding:11px 15px 11px 11px;border:1px solid var(--rule);border-radius:7px;
+       background:var(--field);color:var(--ink);cursor:pointer;box-shadow:0 1px 0 var(--rule-soft);
+       transition:background .12s,border-color .12s,color .12s}
+  .key:hover{border-color:var(--c,var(--muted))}
+  .key:active{transform:translateY(1px);box-shadow:none}
+  .cap{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;
+       font:600 11px var(--sans);background:var(--rule-soft);color:var(--muted);
+       transition:background .12s,color .12s}
+  .key:hover .cap{background:var(--c,var(--muted));color:var(--field)}
+  .key[data-c=indigo]  {--c:var(--indigo);  --cs:var(--indigo-soft)}
+  .key[data-c=graphite]{--c:var(--graphite);--cs:var(--graphite-soft)}
+  .key[data-c=teal]    {--c:var(--teal);    --cs:var(--teal-soft)}
+  .key[data-c=amber]   {--c:var(--amber);   --cs:var(--amber-soft)}
+  .key[data-c=mute]    {--c:var(--muted);   --cs:var(--rule-soft)}
+  .key[data-c=amber] .lbl,.key[data-c=mute] .lbl{color:var(--muted)}
+  .key.sel{background:var(--cs);border-color:var(--c);color:var(--c);box-shadow:none}
+  .key.sel .lbl{color:var(--c)}
+  .key.sel .cap{background:var(--c);color:var(--paper)}
+
+  /* --- root lookup ------------------------------------------------ */
+  .roots{margin-top:30px;padding-top:17px;border-top:1px solid var(--rule-soft)}
+  .rh{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:12.5px;
+      color:var(--muted);margin-bottom:11px}
+  .rh b{color:var(--ink);font-weight:600}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{font:15px/1 var(--serif);padding:8px 14px;border-radius:99px;cursor:pointer;
+        border:1px solid var(--rule);background:transparent;color:var(--ink);
+        display:inline-flex;align-items:center;gap:8px;transition:border-color .12s,color .12s}
+  .chip:hover{border-color:var(--indigo)}
+  .chip.first{border-color:var(--indigo);color:var(--indigo)}
+  .chip.self{font-style:italic;color:var(--muted)}
+  .ck{color:var(--teal)}
+  .note{font-size:12.5px;line-height:1.7;color:var(--muted);margin-top:13px;
+        max-width:60ch;border-left:2px solid var(--rule-soft);padding-left:13px}
+  .note a{color:var(--indigo)}
+  .note p{margin:0 0 7px} .note p:last-child{margin:0}
+
+  /* --- quiet controls --------------------------------------------- */
+  .nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:28px;
+       padding-top:15px;border-top:1px solid var(--rule-soft)}
+  .sp{flex:1 1 auto}
+  .tb{font:13px var(--sans);padding:7px 11px;border-radius:6px;border:1px solid transparent;
+      background:transparent;color:var(--muted);cursor:pointer;transition:background .12s,color .12s}
+  .tb:hover:not(:disabled){background:var(--rule-soft);color:var(--ink)}
+  .tb:disabled{opacity:.3;cursor:default}
+  .tb.glyph{font-size:17px;line-height:1;padding:5px 11px 7px}
+  .goto{font:13px var(--sans);width:3.6em;padding:5px 6px;text-align:center;
+        border:1px solid transparent;border-radius:6px;background:transparent;
+        color:var(--muted);-moz-appearance:textfield}
+  .goto:hover{border-color:var(--rule)}
+  .goto:focus{border-color:var(--indigo);color:var(--ink);background:var(--field);outline:none}
+  .tb.lead{color:var(--indigo)}
+  .tb.warn{color:var(--amber)}
+
+  /* --- help ------------------------------------------------------- */
+  .help{margin-top:26px;font-size:13px;line-height:1.75;color:var(--muted);max-width:66ch}
+  .help dt{font-weight:600;color:var(--ink);float:left;clear:left;margin-right:8px}
+  .help dd{margin:0 0 7px}
+  .help dl{margin:0 0 16px}
+  .help p{margin:0 0 11px}
+  .help i{font-family:var(--serif);font-style:italic;font-size:14px}
+  kbd{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 4px;
+      border-radius:4px;font:600 10.5px var(--sans);background:var(--rule-soft);
+      color:var(--muted);vertical-align:1px}
+
+  /* --- start + summary -------------------------------------------- */
+  .lede{font-family:var(--serif);font-size:25px;line-height:1.4;margin:34px 0 10px;color:var(--ink)}
+  .sub{color:var(--muted);margin:0 0 26px;max-width:58ch}
+  .fld{margin:0 0 20px}
+  .fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+  input[type=text]{font:16px var(--sans);padding:10px 12px;border-radius:7px;
+                   border:1px solid var(--rule);background:var(--field);color:var(--ink);
+                   width:100%;max-width:300px}
+  input[type=file]{font-size:13px;color:var(--muted);max-width:100%}
+  .sess{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+        padding:13px 0;border-bottom:1px solid var(--rule-soft)}
+  .sess:first-of-type{border-top:1px solid var(--rule-soft)}
+  .sess b{font-weight:600}
+  .hr{border:none;border-top:1px solid var(--rule-soft);margin:28px 0}
+  .stats{display:flex;gap:30px;flex-wrap:wrap;margin:26px 0 24px}
+  .stats div span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .stats div b{font:600 30px/1 var(--serif);color:var(--ink)}
+  .stats div.q b{color:var(--faint)}
+  .flag{border-left:2px solid var(--amber);padding:2px 0 2px 14px;margin:0 0 18px;
+        font-size:13.5px;line-height:1.65;color:var(--muted);max-width:62ch}
+  .flag b{color:var(--ink)}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .btn{font:500 14px var(--sans);padding:10px 16px;border-radius:7px;cursor:pointer;
+       border:1px solid var(--rule);background:var(--field);color:var(--ink)}
+  .btn.go{background:var(--indigo);border-color:var(--indigo);color:var(--paper)}
+  code{font:12.5px ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--rule-soft);
+       padding:1px 5px;border-radius:4px}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:var(--ink);
+         color:var(--paper);padding:11px 18px;border-radius:8px;font-size:13.5px;z-index:50;
+         max-width:min(460px,90vw);box-shadow:0 8px 30px rgba(0,0,0,.22)}
+
+  @media (max-width:600px){
+    .wrap{padding:0 16px 90px} .shell{padding-left:18px}
+    .v.now{font-size:24px} .v{font-size:16px} .stanza{min-height:176px}
+    .key{flex:1 1 100%;justify-content:flex-start}
+    .lede{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Anotasi MIPVU<span class="who" id="who"></span></h1>
+    <div class="tally" id="tally"></div>
+  </div>
+  <div class="shell"><i id="fill"></i><div id="app"></div></div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   Persistence model
+   One saved session per annotator name, under key  mipvu_gold::<name>.
+   A session stores the item list, the labels, and which items the
+   annotator looked up in KBBI, so reopening the page resumes
+   immediately with no file to re-pick. Export to .jsonl is the durable
+   backup, and can be re-imported if browser storage is lost.
+-------------------------------------------------------------------*/
+const PREFIX = "mipvu_gold::";
+const LAST   = "mipvu_gold_last";
+let items = [], labels = {}, kbbiChecked = {}, cur = 0, annotator = "", sinceExport = 0;
+
+/* Navigation. Items are NOT auto-skipped once labelled: the annotator
+   can move freely with the arrow keys and change an earlier answer,
+   which is what makes the `unsure` label useful — you park a hard item
+   and come back to it instead of guessing. `view` decides whether the
+   screen shows an item or the end-of-run summary, so reaching the end
+   is not a one-way door. */
+let view = "item";
+
+// Which task this session is: the gold benchmark, a tiebreak round, or the
+// Stage-7 training corrections. It decides both the export filename and the
+// storage key, because one annotator doing two tasks under the same name
+// must not have the second overwrite the first.
+let dataset = "gold";
+function datasetFrom(name){
+  const f = String(name || "").toLowerCase();
+  if(f.includes("correct"))  return "correct";
+  if(f.includes("tiebreak")) return "tiebreak";
+  return "gold";
+}
+// "gold" keeps the original key shape so sessions saved before this change
+// still resume; the other tasks get their own namespace.
+const keyFor = n => PREFIX + (dataset === "gold" ? "" : dataset + "::")
+                  + n.toLowerCase().replace(/\s+/g," ").trim();
+const esc = s => (s==null?"":String(s)).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const clamp = i => Math.max(0, Math.min(items.length - 1, i));
+const labelOf = i => (labels[items[i].target_id] || {}).label || null;
+const findFrom = (start, pred) => {
+  for(let i = 0; i < items.length; i++){
+    const j = (start + i) % items.length;
+    if(pred(labelOf(j))) return j;
+  }
+  return -1;
+};
+const nextPending = () => findFrom(cur + 1, l => l === null);
+const nextUnsure  = () => findFrom(cur + 1, l => l === "unsure");
+const countBy = p => items.filter((_, i) => p(labelOf(i))).length;
+
+function listSessions(){
+  const out = [];
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(!k || !k.startsWith(PREFIX)) continue;
+    try{
+      const d = JSON.parse(localStorage.getItem(k));
+      out.push({key:k, annotator:d.annotator||"(unnamed)", dataset:d.dataset||"gold",
+                done:Object.keys(d.labels||{}).length,
+                total:(d.items||[]).length, ts:d.ts||0});
+    }catch(e){}
+  }
+  return out.sort((a,b)=>b.ts-a.ts);
+}
+
+function save(){
+  if(!annotator) return;
+  try{
+    localStorage.setItem(keyFor(annotator),
+      JSON.stringify({annotator, items, labels, kbbiChecked, cur, dataset, ts:Date.now()}));
+    localStorage.setItem(LAST, keyFor(annotator));
+  }catch(e){
+    toast("Tidak dapat menyimpan di peramban ini — segera ekspor pekerjaan Anda.", 6000);
+  }
+}
+
+function openSession(key){
+  try{
+    const d = JSON.parse(localStorage.getItem(key));
+    annotator = d.annotator || ""; items = d.items || []; labels = d.labels || {};
+    kbbiChecked = d.kbbiChecked || {}; dataset = d.dataset || "gold";
+    sinceExport = 0; resumeAt(d.cur); render();
+  }catch(e){ toast("Sesi tersebut tidak dapat dibuka."); }
+}
+
+// Reopen where the annotator left off; fall back to the first item
+// still without a label, and go straight to the summary if none remain.
+function resumeAt(saved){
+  view = "item";
+  cur = (typeof saved === "number") ? clamp(saved) : 0;
+  if(!items.length) return;
+  if(labelOf(cur) !== null){
+    const p = findFrom(0, l => l === null);
+    if(p === -1) view = "done"; else if(typeof saved !== "number") cur = p;
+  }
+}
+
+let toastT = null;
+function toast(msg, ms=2600){
+  clearTimeout(toastT);
+  let el = document.querySelector(".toast");
+  if(!el){ el = document.createElement("div"); el.className="toast"; document.body.appendChild(el); }
+  el.textContent = msg;
+  toastT = setTimeout(()=>el.remove(), ms);
+}
+
+/* ============================ KBBI ================================
+   Step 3 of MIPVU asks the annotator for a word's BASIC meaning, and
+   that is exactly the step a non-linguist cannot do from intuition
+   alone. KBBI (Kamus Besar Bahasa Indonesia) is the reference the
+   original protocol would have them consult, so the lookup is built
+   into the interface rather than left as advice.
+
+   KBBI is indexed by lemma, not by surface form: `menyelimuti` has to
+   be looked up as `selimut`. The guesser below is a deliberately
+   PERMISSIVE affix stripper that proposes SEVERAL ordered candidates
+   instead of committing to one, because Indonesian prefix assimilation
+   is genuinely ambiguous — `meng-` + `ambil` gives `mengambil`, but
+   `meng-` + `kata` gives `mengata`, so a leading `meng` may or may not
+   be hiding a deleted /k/. The code narrows the search; the annotator,
+   who is a native speaker, picks the right one at a glance.
+-------------------------------------------------------------------*/
+// Several routes to the dictionary, because any one of them may be down,
+// behind a login, or blocked on the annotator's network. Clicking a chip
+// also copies the root to the clipboard, so a dead link costs nothing:
+// the annotator pastes it into whatever KBBI they already use.
+const KBBI_SOURCES = [
+  ["KBBI resmi",  "https://kbbi.kemdikbud.go.id/entri/"],
+  ["kbbi.web.id", "https://kbbi.web.id/"],
+  ["kbbi.co.id",  "https://kbbi.co.id/arti-kata/"],
+];
+
+function copyRoot(txt){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt); return true;
+    }
+  }catch(e){}
+  try{                                   // file:// often blocks the async API
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+const VOWEL = "aeiou";
+
+// Consonant pairs that can legally open, or close, an Indonesian word.
+// A candidate failing either test is a stripper artefact, not a word:
+// `nghapus` and `nyany` are what over-eager affix removal produces.
+const ONSET_OK = new Set(["br","bl","dr","dw","fr","fl","gr","gl","kh","kl",
+                          "kr","kw","ng","ny","pl","pr","ps","sk","sl","sp",
+                          "sr","st","sw","sy","tr","tw"]);
+const CODA_OK  = new Set(["ng","nk","nt","ns","mp","ks","rt","rs","st","rd","rb"]);
+
+function plausible(w){
+  if(w.length < 3) return false;
+  const isV = c => VOWEL.includes(c);
+  if(!isV(w[0]) && !isV(w[1]) && !ONSET_OK.has(w.slice(0,2))) return false;
+  if(!isV(w[0]) && !isV(w[1]) && !isV(w[2])) return false;     // nghapus
+  const t = w.slice(-2);
+  if(!isV(t[0]) && !isV(t[1]) && !CODA_OK.has(t)) return false; // nyany, hilangk
+  return true;
+}
+
+// Suffix confidence. Removing `-nya` or `-lah` is nearly always right.
+// Removing `-ku` is a coin flip, because plenty of roots simply end in
+// that syllable (`membeku` is mem+beku, not membe+ku). Removing a bare
+// `-i` is the least reliable of all: `berlari` and `menari` end in -i
+// as part of the root, while `menyelimuti` does not. The weights below
+// feed the ranking so the safer analysis is offered first.
+const ENCLITIC = [["lah",10],["kah",10],["tah",10],["pun",10],["nya",10],["ku",5],["mu",5]];
+const DERIV    = [["kan",10],["an",10],["i",3]];
+
+function stripSuffixes(w){
+  const chain = [[w, 0]];
+  let s = w, acc = 0, changed = true;
+  while(changed){                       // enclitics stack: hilangkanlah
+    changed = false;
+    for(const [suf, wt] of ENCLITIC){
+      if(s.endsWith(suf) && s.length - suf.length >= 4){
+        s = s.slice(0, -suf.length); acc += wt; chain.push([s, acc]); changed = true; break;
+      }
+    }
+  }
+  // One derivational layer, but every suffix that matches goes forward:
+  // `pelukan` is peluk+an while `hilangkan` is hilang+kan, and only a
+  // lexicon could tell them apart, so both bases become candidates.
+  const out = chain.slice();
+  for(const [suf, wt] of DERIV){
+    if(s.endsWith(suf) && s.length - suf.length >= 4) out.push([s.slice(0, -suf.length), acc + wt]);
+  }
+  const seen = new Set(), res = [];
+  for(const [f, wt] of out) if(!seen.has(f)){ seen.add(f); res.push([f, wt]); }
+  return res;
+}
+
+// Nasal restoration applies only when the remainder begins with a
+// VOWEL — that is the one case where the root's initial consonant was
+// deleted (memukul <- pukul, menulis <- tulis, menyapu <- sapu).
+// Before a consonant the root is kept whole (membaca <- baca).
+const FAM_ME = ["meny","meng","mem","men","me"];
+const FAM_PE = ["peny","peng","pem","pen"];
+// `ku-` and `kau-` are the agent proclitics that pervade poetry
+// (kupandang, kaupergi). They are ambiguous with roots that merely
+// begin that way (kuning, kuasa), so they rank last and the surface
+// form is always offered beside them.
+const OTHER  = ["per","pel","pe","ber","bel","be","ter","te","di","ke","se","kau","ku"];
+
+function depref(b){
+  const out = [];
+  const emit = p => {
+    const rem = b.slice(p.length);
+    if(rem.length < 3) return false;
+    const v = VOWEL.includes(rem[0]);
+    let c;
+    // `meny`/`meng` before a vowel is usually a deleted s- or k-, but it
+    // can also be plain me- in front of a root opening with the digraph
+    // ny-/ng- (menyanyikan <- nyanyi, menganga <- nganga). Both go out.
+    if(p === "meny" || p === "peny")      c = v ? ["s"+rem, "ny"+rem] : [];
+    else if(p === "meng" || p === "peng") c = v ? [rem, "k"+rem, "ng"+rem] : [rem];
+    else if(p === "mem"  || p === "pem")  c = v ? ["p"+rem] : [rem];
+    else if(p === "men"  || p === "pen")  c = v ? ["t"+rem] : [rem];
+    else                                  c = [rem];
+    for(const x of c) out.push([x, p.length]);
+    return true;
+  };
+  // Within a nasal family only the longest matching prefix is analysed:
+  // a word starting `meny` is meny- + an s-root, never men- + a y-root.
+  for(const fam of [FAM_ME, FAM_PE])
+    for(const p of fam) if(b.startsWith(p) && emit(p)) break;
+  for(const p of OTHER) if(b.startsWith(p)) emit(p);
+  return out;
+}
+
+function kbbiCandidates(token){
+  let w = String(token||"").toLowerCase().replace(/[^a-z-]/g,"");
+  if(!w) return [];
+  if(w.includes("-")){                       // kata-kata, berlari-lari
+    const p = w.split("-").filter(Boolean);
+    w = (p.length === 2 && p[1].length <= p[0].length) ? p[0] : p.join("");
+  }
+  if(!w) return [];
+
+  const scored = [];
+  for(const [b, wt] of stripSuffixes(w)){
+    for(const [c, plen] of depref(b)) if(plausible(c)) scored.push([c, wt + plen*3]);
+    if(wt > 0 && plausible(b)) scored.push([b, wt]);
+  }
+  scored.sort((a,b) => b[1] - a[1]);
+
+  const seen = new Set([w]), roots = [];
+  for(const [c] of scored) if(!seen.has(c)){ seen.add(c); roots.push(c); }
+  // Best guess first, then the word as it appears — some surface forms
+  // are lemmas in their own right, and the stripper cannot know which.
+  return [roots[0], w, roots[1], roots[2], roots[3]].filter(Boolean);
+}
+
+function kbbi(root, which){
+  const it = items[cur];
+  if(it){
+    kbbiChecked[it.target_id] = true;   // in-tool lookups only; see the note
+    save();
+    const m = document.getElementById("ckmark");
+    if(m) m.innerHTML = '<span class="ck">dilihat</span>';
+  }
+  const copied = copyRoot(root);
+  const [name, base] = KBBI_SOURCES[which || 0];
+  window.open(base + encodeURIComponent(root), "_blank", "noopener");
+  toast(copied
+    ? `"${root}" disalin. Kalau ${name} tidak terbuka, tempel saja di KBBI yang biasa Anda pakai.`
+    : `Membuka ${name} untuk "${root}".`, 4200);
+}
+
+/* ---------------------------- views ---------------------------- */
+
+/* Locating the target word in its line.
+
+   `idx` counts the PIPELINE's tokens, and that tokenizer splits
+   punctuation off on its own: `I'm` becomes I + 'm, `sunyi,` becomes
+   sunyi + a comma. Splitting the line on whitespace here produces a
+   different list, so the index drifts and the underline lands on the
+   wrong word — on `I'm not rising` it marked `rising` while asking
+   about `not`. Measured on the real data that was 11 targets out of
+   1,300, every one of them a line containing punctuation.
+
+   So the token text is treated as authoritative and searched for
+   directly, with `idx` demoted to a tie-breaker when a line repeats the
+   same word. On the actual gold and train files this locates the target
+   exactly 1300/1300 times.                                            */
+const WORDCH = /[0-9A-Za-zÀ-ÖØ-öø-ÿ]/;
+
+function findTarget(text, token, idx){
+  text = String(text || ""); token = String(token || "");
+  if(!token) return null;
+  const lc = text.toLowerCase(), tk = token.toLowerCase();
+  const hits = [];
+  for(let i = lc.indexOf(tk); i !== -1; i = lc.indexOf(tk, i + 1)){
+    const before = i === 0 || !WORDCH.test(text[i-1]);
+    const after  = i + tk.length >= text.length || !WORDCH.test(text[i + tk.length]);
+    if(before && after) hits.push(i);
+  }
+  if(!hits.length) return null;
+  if(hits.length === 1) return hits[0];
+  // Same word twice in one line: fall back to whichever occurrence sits
+  // closest to the position the pipeline recorded.
+  return hits.reduce((best, h) =>
+    Math.abs(text.slice(0,h).split(/\s+/).filter(Boolean).length - idx) <
+    Math.abs(text.slice(0,best).split(/\s+/).filter(Boolean).length - idx) ? h : best, hits[0]);
+}
+
+// Word classes read better to an Indonesian speaker in Indonesian.
+const POS_ID = {VERB:"verba", NOUN:"nomina", ADJ:"adjektiva", ADV:"adverbia",
+                PROPN:"nama diri", NUM:"numeralia"};
+
+// Panels the annotator has dismissed. After a dozen items the help text
+// is memorised and becomes noise, so it folds away and stays folded.
+// The label guide is open on a first run because nobody arrives knowing
+// it; the KBBI note starts closed because the chips explain themselves
+// and two open panels at once bury the verse.
+// On a phone the guide runs to about three screens and buries the first
+// item, so it starts folded on a narrow viewport and open on a desktop.
+// Once the annotator toggles it either way, their choice is remembered.
+const NARROW = typeof matchMedia === "function" && matchMedia("(max-width:640px)").matches;
+const SHOW = {help:["mipvu_show_help", !NARROW], note:["mipvu_show_note", false]};
+function shown(k){
+  const [key, dflt] = SHOW[k];
+  let v = null;
+  try{ v = localStorage.getItem(key); }catch(e){}
+  return v === null ? dflt : v === "1";
+}
+function toggle(k){
+  try{ localStorage.setItem(SHOW[k][0], shown(k) ? "0" : "1"); }catch(e){}
+  render();
+}
+
+// Rough finishing time from the recent working rhythm. Intervals are
+// capped so a coffee break does not poison the estimate, and nothing is
+// shown until there is enough history for the number to mean anything.
+let stamps = [];
+function paceText(pending){
+  if(stamps.length < 8 || !pending) return "";
+  const gaps = [];
+  for(let i = 1; i < stamps.length; i++){
+    const g = stamps[i] - stamps[i-1];
+    if(g > 400 && g < 90000) gaps.push(g);
+  }
+  if(gaps.length < 6) return "";
+  gaps.sort((a,b) => a-b);
+  const med = gaps[Math.floor(gaps.length/2)];
+  const mins = Math.round(pending * med / 60000);
+  if(mins < 1) return "hampir selesai";
+  if(mins > 240) return "";
+  return `± ${mins} menit lagi`;
+}
+
+let lastAt = null;   // so the stanza only animates when the item changes
+
+function render(){
+  const app = document.getElementById("app");
+  const fill = document.getElementById("fill");
+  if(!items.length){
+    fill.style.height = "0";
+    document.getElementById("who").textContent = "";
+    document.getElementById("tally").textContent = "";
+    app.innerHTML = startScreen();
+    lastAt = null;
+    return;
+  }
+
+  cur = clamp(cur);
+  const n = items.length;
+  const done = countBy(l => l !== null);
+  const pending = countBy(l => l === null);
+  const unsure  = countBy(l => l === "unsure");
+  fill.style.height = (100*done/n) + "%";
+  const TASK = {gold:"", tiebreak:" · tiebreak", correct:" · koreksi latih"};
+  document.getElementById("who").textContent =
+    (annotator ? " · " + annotator : "") + (TASK[dataset] || "");
+  const pace = paceText(pending);
+  document.getElementById("tally").innerHTML =
+    `<b>${done}</b>/${n}${pace ? ` <span class="pace">${pace}</span>` : ""}`;
+
+  if(view === "done"){ app.innerHTML = finished(n); lastAt = null; return; }
+
+  const it = items[cur];
+  const mine = labelOf(cur);
+  const sel = x => mine === x ? " sel" : "";
+  const moved = lastAt !== cur;
+  lastAt = cur;
+
+  const at = findTarget(it.text, it.token, it.idx);
+  const line = at === null
+    ? esc(it.text)
+    : esc(it.text.slice(0, at))
+      + `<span class="t">${esc(it.text.slice(at, at + it.token.length))}</span>`
+      + esc(it.text.slice(at + it.token.length));
+
+  const roots = kbbiCandidates(it.token);
+  const surface = String(it.token||"").toLowerCase().replace(/[^a-z-]/g,"");
+  const chips = roots.map((r,i)=>
+    `<button class="chip${i===0?" first":""}${r===surface?" self":""}" onclick="kbbi('${r}')">`
+    + (i===0 ? '<kbd>K</kbd>' : "") + esc(r) + `</button>`).join("");
+
+  const key = (code, label, label2, cls, colour) =>
+    `<button class="key${sel(label)}" data-c="${colour}" onclick="mark('${label}')">
+       <span class="cap">${code}</span><span class="lbl">${label2}</span></button>`;
+
+  app.innerHTML = `
+    <div class="stanza${moved ? " fresh" : ""}">
+      <div class="v">${esc(it.prev) || "&nbsp;"}</div>
+      <div class="v now">${line}</div>
+      <div class="v">${esc(it.next) || "&nbsp;"}</div>
+    </div>
+
+    ${at === null ? `<p class="flag">Kata <b>${esc(it.token)}</b> tidak ditemukan di baris
+      ini, jadi tidak ada yang bisa digarisbawahi. Butir ini rusak — tandai
+      <b>Bad item</b>.</p>` : ""}
+
+    <p class="ask">Apakah <i>${esc(it.token)}</i> <s>(${esc(POS_ID[it.upos] || it.upos)})</s>
+      dipakai secara metaforis di sini?</p>
+
+    <div class="keys">
+      ${key("M","metaphorical","Metaphorical","", "indigo")}
+      ${key("L","literal","Literal","", "graphite")}
+      ${key("S","simile","Simile","", "teal")}
+    </div>
+    <div class="keys">
+      ${key("R","unsure","Unsure","", "amber")}
+      ${key("X","bad","Bad item","", "mute")}
+    </div>
+
+    <div class="roots">
+      <div class="rh"><b>Akar katanya di KBBI</b>
+        <span id="ckmark">${kbbiChecked[it.target_id] ? '<span class="ck">sudah dicek</span>' : ""}</span>
+        <span class="sp"></span>
+        <button class="tb" onclick="toggle('note')">${shown("note") ? "Sembunyikan catatan" : "Apa ini?"}</button>
+      </div>
+      <div class="chips">${chips || '<span class="pace">tidak ada kandidat</span>'}</div>
+      ${shown("note") ? `<div class="note">
+        <p>KBBI terindeks per <i>lema</i>, jadi <i>menyelimuti</i> dicari sebagai
+           <i>selimut</i>. Kandidat di atas hasil penguraian imbuhan otomatis dan bisa
+           saja salah — pilih yang benar. Yang bermiring adalah bentuk aslinya.</p>
+        <p>Yang Anda cari adalah makna yang <b>paling dasar dan konkret</b>, biasanya
+           makna nomor 1. Kalau makna di puisi ini berbeda dari itu dan Anda
+           memahaminya lewat perbandingan dengannya, berarti metaphorical.</p>
+        <p><b>Menekan chip menyalin akar katanya ke papan klip.</b> Jadi kalau
+           tautannya mati, diblokir, atau minta masuk akun, tinggal tempel di KBBI
+           yang biasa Anda pakai — aplikasi, tab lain, terserah. Yang penting Anda
+           melihat maknanya, bukan lewat mana.</p>
+        <p>Sumber lain:
+           ${KBBI_SOURCES.map((s,i)=>i===0?"":
+             `<a href="#" onclick="kbbi('${roots[0]||surface}',${i});return false">${s[0]}</a>`)
+             .filter(Boolean).join(" &middot; ")}</p>
+      </div>` : ""}
+    </div>
+
+    <div class="nav">
+      <button class="tb glyph" onclick="go(-1)" ${cur===0?"disabled":""} title="Sebelumnya">&lsaquo;</button>
+      <input class="goto" type="text" inputmode="numeric" value="${cur+1}"
+             onfocus="this.select()" title="Ketik nomor butir lalu tekan Enter"
+             onkeydown="if(event.key==='Enter'){event.preventDefault();gotoItem(this.value)}">
+      <span class="pace">/ ${n}</span>
+      <button class="tb glyph" onclick="go(1)" ${cur===n-1?"disabled":""} title="Berikutnya">&rsaquo;</button>
+      <button class="tb" onclick="clearLabel()" ${mine?"":"disabled"}>Hapus jawaban</button>
+      <span class="sp"></span>
+      ${pending ? `<button class="tb lead" onclick="jump('pending')">Yang belum (${pending})</button>` : ""}
+      ${unsure  ? `<button class="tb warn" onclick="jump('unsure')">Yang ragu (${unsure})</button>` : ""}
+      ${!pending ? `<button class="tb lead" onclick="view='done';render()">Lihat ringkasan</button>` : ""}
+      <button class="tb" onclick="exportJSON()">Ekspor</button>
+      <button class="tb" onclick="leave()">Tutup</button>
+    </div>
+
+    ${shown("help") ? `<div class="help">
+      <dl>
+        <dt>Metaphorical</dt><dd>maknanya di sini berbeda dari makna dasarnya yang lebih
+          konkret, dan Anda memahaminya lewat perbandingan dengan makna dasar itu —
+          <i>membeku</i> sebagai mati rasa, dari makna dasar "menjadi beku".</dd>
+        <dt>Literal</dt><dd>tidak ada makna lain yang lebih dasar, atau makna di sini
+          memang makna dasarnya — <i>kaki</i> sebagai anggota tubuh.</dd>
+        <dt>Simile</dt><dd>kata targetnya berada <b>di dalam perbandingan</b> yang
+          ditandai <i>bak, bagai, bagaikan, seperti, laksana, ibarat, seakan,
+          seolah</i> — yakni di bagian <b>sesudah</b> penanda itu. Pada
+          <i>Ia datang seperti embun pagi</i>: <i>embun</i> dan <i>pagi</i> adalah
+          Simile, sedangkan <i>datang</i> dinilai biasa karena ada sebelum penanda —
+          <i>datang</i> adalah hal yang dibandingkan, bukan pembandingnya. Sekadar
+          ada penanda di baris itu belum cukup.</dd>
+        <dt>Unsure</dt><dd>katanya baik-baik saja, tetapi Anda benar-benar tidak bisa
+          memutuskan. Pakai ini, jangan menebak — tebakan merusak angka kesepakatan
+          antar-anotator. Bisa ditinjau lagi nanti.</dd>
+        <dt>Bad item</dt><dd><b>kata targetnya sendiri</b> rusak atau cuma potongan,
+          kelas katanya salah, atau barisnya bukan bahasa Indonesia. Ini soal butirnya
+          yang bermasalah, bukan soal Anda ragu.</dd>
+      </dl>
+      <p>Korpus ini diambil apa adanya dari puisi daring, jadi banyak baris memuat
+         salah ketik dan spasi yang hilang: <i>brharapsering</i>, <i>trkadang</i>,
+         <i>mimpidari</i>. Itu <b>bukan</b> alasan untuk Bad item. Patokannya satu:
+         <b>masih bisakah Anda menangkap makna kata targetnya?</b> Kalau ya, nilai
+         seperti biasa walaupun barisnya berantakan. Kalau barisnya rusak sampai
+         maknanya tidak terbaca, atau kata targetnya sendiri yang rusak, baru
+         Bad item.</p>
+      <p>Nilailah hanya kata yang bergaris bawah, bukan keseluruhan barisnya. Barisnya
+         boleh saja puitis tanpa membuat kata ini metaforis: pada <i>mimpi melangkah</i>,
+         kata <i>melangkah</i> metaforis karena mimpi tidak berkaki, tetapi <i>mimpi</i>
+         sendiri literal.</p>
+      <p>Yang membuat sebuah kata metaforis adalah maknanya sendiri yang bergeser, bukan
+         subjeknya. Ketidakcocokan bisa datang dari mana saja: pada
+         <i>mendung gelap menyelimuti hati</i> pemicunya objek (<i>hati</i>), sedangkan
+         pada <i>ku &hellip; membeku</i> subjeknya orang sungguhan dan <i>membeku</i>
+         tetap metaforis.</p>
+      <p><kbd>M</kbd> <kbd>L</kbd> <kbd>S</kbd> <kbd>R</kbd> <kbd>X</kbd> menjawab ·
+         <kbd>&larr;</kbd> <kbd>&rarr;</kbd> berpindah · <kbd>U</kbd> menghapus jawaban ·
+         <kbd>K</kbd> membuka KBBI · <kbd>?</kbd> menyembunyikan bantuan ini.
+         Jawaban lama boleh diubah kapan saja.</p>
+      <p><kbd>Shift</kbd>+<kbd>R</kbd> melompat ke butir <i>unsure</i> berikutnya, berputar
+         sampai habis — jadi butir sulit boleh diparkir dulu dan ditengok lagi nanti.
+         Tombol <b>Yang ragu</b> di baris navigasi melakukan hal yang sama, dan muncul
+         begitu ada setidaknya satu butir yang Anda tandai ragu.</p>
+      <p><button class="tb" onclick="toggle('help')">Sembunyikan bantuan</button></p>
+    </div>` : `<div class="help"><button class="tb" onclick="toggle('help')">Tampilkan bantuan (?)</button></div>`}`;
+}
+
+function startScreen(){
+  const sess = listSessions();
+  const resume = sess.length ? `
+    <p class="sub">Ada pekerjaan yang tersimpan di peramban ini.</p>
+    ${sess.map(s=>`
+      <div class="sess">
+        <span><b>${esc(s.annotator)}</b>${s.dataset!=="gold"?` <span class="pace">(${esc(s.dataset)})</span>`:""} &nbsp;<span class="pace">${s.done} dari ${s.total}
+          &middot; ${s.ts ? new Date(s.ts).toLocaleString() : ""}</span></span>
+        <span class="acts">
+          <button class="btn go" onclick="openSession('${s.key}')">Lanjutkan</button>
+          <button class="tb" onclick="if(confirm('Hapus sesi tersimpan ini? Berkas yang sudah diekspor tidak terpengaruh.')){localStorage.removeItem('${s.key}');render()}">Hapus</button>
+        </span>
+      </div>`).join("")}
+    <hr class="hr">` : "";
+
+  return `
+    <h2 class="lede">Menilai kata demi kata dalam puisi</h2>
+    <p class="sub">Anda akan melihat satu baris puisi dengan satu kata bergaris bawah, lalu
+      memutuskan apakah kata itu dipakai secara metaforis. Sekitar satu jam untuk 300 butir,
+      dan boleh dicicil berapa kali pun.</p>
+    ${resume}
+    <div class="fld">
+      <label for="nm">Nama atau inisial Anda — <b>wajib diisi</b>, dan dipakai sebagai nama
+        berkas hasil. Pakai nama yang berbeda dari anotator lain.</label>
+      <input type="text" id="nm" placeholder="mis. Fadli" value="${esc(annotator)}">
+    </div>
+    <div class="fld">
+      <label for="f">Berkas target — <code>targets_gold.jsonl</code> dari folder <code>data/final/</code></label>
+      <input type="file" id="f" accept=".jsonl,.json,.txt">
+    </div>
+    <hr class="hr">
+    <div class="help">
+      <p><b>Pekerjaan Anda tersimpan otomatis</b> setiap kali Anda menjawab, jadi tab boleh
+         ditutup kapan saja. Tidak ada data yang dikirim ke mana pun.</p>
+      <p><b>Cek kamus setiap kali ragu.</b> Menentukan makna dasar sebuah kata adalah
+         langkah tersulit di sini, dan kamus memang bagian dari prosedurnya — bukan jalan
+         pintas. Bagian tersulitnya biasanya menebak <i>akar katanya</i>, dan itu yang
+         dibantu alat ini: menekan chip menyalin akar kata tersebut, lalu Anda boleh
+         membukanya lewat KBBI mana pun yang jalan di tempat Anda.</p>
+      <p><b>Penyimpanan peramban bukan cadangan.</b> Membersihkan data situs atau memakai
+         jendela penyamaran akan menghapusnya. Ekspor <code>.jsonl</code> di akhir setiap
+         sesi dan simpan ke <code>data/final/</code>.</p>
+    </div>
+    <hr class="hr">
+    <div class="fld">
+      <label for="imp">Memulihkan dari cadangan? Muat berkas target di atas dulu, lalu impor
+        <code>gold_*.jsonl</code> hasil ekspor Anda</label>
+      <input type="file" id="imp" accept=".jsonl,.json,.txt">
+    </div>`;
+}
+
+function finished(n){
+  const c = k => countBy(l => l === k);
+  const ck = items.filter((it,i) => labelOf(i) !== null && kbbiChecked[it.target_id]).length;
+  const pending = countBy(l => l === null), unsure = c("unsure");
+  const rate = c("metaphorical") + c("literal");
+  return `
+    <h2 class="lede">${pending
+      ? `${n-pending} dari ${n} butir sudah dinilai`
+      : `Selesai &mdash; ${n} butir dinilai`}</h2>
+    <p class="sub">${pending
+      ? "Berhenti di sini kapan saja; sisanya menunggu di tempatnya."
+      : "Ekspor berkasnya ke <code>data/final/</code>, lalu lanjutkan di notebook 06."}</p>
+
+    <div class="stats">
+      <div><b>${c("metaphorical")}</b><span>metaphorical</span></div>
+      <div><b>${c("literal")}</b><span>literal</span></div>
+      <div><b>${c("simile")}</b><span>simile</span></div>
+      <div class="q"><b>${unsure}</b><span>unsure</span></div>
+      <div class="q"><b>${c("bad")}</b><span>bad item</span></div>
+      <div class="q"><b>${ck}</b><span>dicek di KBBI</span></div>
+    </div>
+
+    ${rate ? `<p class="sub">Dari ${rate} butir yang terpakai,
+      <b>${(100*c("metaphorical")/rate).toFixed(1)}%</b> metaforis.</p>` : ""}
+
+    ${pending ? `<p class="flag"><b>${pending} butir belum dijawab.</b></p>` : ""}
+    ${unsure ? `<p class="flag">Ada <b>${unsure}</b> butir bertanda <i>unsure</i>. Butir ini
+      tidak masuk hitungan metaphor rate maupun Cohen's &kappa;. Tinjau lagi kalau sekarang
+      Anda bisa memutuskan — tetapi biarkan saja kalau memang tidak bisa, karena angkanya
+      sendiri layak dilaporkan sebagai ukuran kesulitan tugas.</p>` : ""}
+
+    <div class="acts">
+      <button class="btn go" onclick="exportJSON()">Ekspor hasil</button>
+      ${pending ? `<button class="btn" onclick="jump('pending')">Lanjutkan yang belum (${pending})</button>` : ""}
+      ${unsure  ? `<button class="btn" onclick="jump('unsure')">Tinjau yang ragu (${unsure})</button>` : ""}
+      <button class="tb" onclick="view='item';cur=0;render()">Tinjau dari awal</button>
+      <button class="tb" onclick="if(confirm('Hapus sesi ini? Berkas yang sudah diekspor tidak terpengaruh.')){localStorage.removeItem(keyFor(annotator));items=[];labels={};kbbiChecked={};cur=0;view='item';render()}">Hapus sesi</button>
+    </div>`;
+}
+
+/* --------------------------- actions --------------------------- */
+
+function mark(label){
+  const was = labelOf(cur);
+  labels[items[cur].target_id] = {label, ts:Date.now(), annotator};
+  if(was === null) sinceExport++;          // only new work needs backing up
+  stamps.push(Date.now());
+  if(stamps.length > 25) stamps.shift();   // pace reflects the last stretch only
+
+  // Advance one. Off the end, go back for anything still unanswered
+  // rather than declaring the run finished over a gap.
+  if(cur + 1 < items.length){ cur++; }
+  else {
+    const p = findFrom(0, l => l === null);
+    if(p === -1) view = "done"; else { cur = p; toast("Kembali ke butir yang belum dijawab."); }
+  }
+  save();
+  if(sinceExport >= 50){
+    sinceExport = 0;
+    toast("50 butir lagi selesai — saat yang baik untuk mengekspor cadangan.", 4200);
+  }
+  render();
+}
+
+function go(d){ view = "item"; cur = clamp(cur + d); save(); render(); }
+
+// The item counter doubles as a jump box: type a number, press Enter.
+// Needed whenever a rule is corrected part-way through and specific
+// earlier items have to be revisited.
+function gotoItem(v){
+  const i = parseInt(String(v).replace(/[^0-9]/g, ""), 10);
+  if(!i || i < 1 || i > items.length){
+    toast(`Nomor butir harus antara 1 dan ${items.length}.`);
+    render(); return;
+  }
+  view = "item"; cur = i - 1; save(); render();
+}
+
+function jump(what){
+  const i = what === "unsure" ? nextUnsure() : nextPending();
+  if(i < 0){ toast(what === "unsure" ? "Tidak ada butir yang ragu."
+                                     : "Semua butir sudah dijawab."); return; }
+  view = "item"; cur = i; save(); render();
+}
+
+// Clears the current item, or steps back and clears that one if the
+// current item is still blank — which is what a mis-key needs.
+function clearLabel(){
+  if(labelOf(cur) === null){
+    if(cur === 0){ toast("Tidak ada yang bisa dihapus."); return; }
+    cur--;
+    if(labelOf(cur) === null){ save(); render(); return; }
+  }
+  delete labels[items[cur].target_id];
+  save(); render();
+}
+
+function leave(){
+  save();
+  const done = Object.keys(labels).length;
+  toast(`Tersimpan — ${done}/${items.length} selesai. Buka berkas ini kapan saja untuk melanjutkan.`, 5000);
+  items = []; cur = 0; view = "item"; render();
+}
+
+/* Saving a generated file works two ways. Opened as a local file the anchor
+   download works as it always has. Opened from a hosted page the frame is not
+   allowed to download on its own, so the host saves it for us -- and its
+   allowlist has no .jsonl, hence the .txt suffix the annotator strips off.
+   HOST stays undefined until the probe settles, then holds the saver or null. */
+let HOST;
+const hostReady = (window.claude && typeof window.claude.use === "function")
+  ? Promise.resolve(window.claude.use("downloads"))
+      .then(d => { HOST = d || null; })
+      .catch(() => { HOST = null; })
+  : Promise.resolve().then(() => { HOST = null; });
+
+async function exportJSON(){
+  const out = items.filter(it=>labels[it.target_id]).map(it=>({
+    target_id: it.target_id, token: it.token, upos: it.upos, text: it.text,
+    label: labels[it.target_id].label,
+    annotator: labels[it.target_id].annotator || annotator,
+    ts: labels[it.target_id].ts || null,
+    kbbi_checked: !!kbbiChecked[it.target_id]
+  }));
+  if(!out.length){ toast("Belum ada yang dianotasi."); return; }
+  const body = out.map(o=>JSON.stringify(o)).join("\n");
+  const stem = dataset === "correct" ? "corrected" : "gold";
+  const name = `${stem}_${(annotator||"anon").replace(/\W+/g,"_")}.jsonl`;
+
+  if(HOST === undefined) await hostReady;
+
+  if(HOST){
+    try{
+      await HOST.save({filename: name + ".txt", data: body});
+      sinceExport = 0;
+      toast(`${out.length} label diekspor sebagai ${name}.txt — buang akhiran `
+            + `.txt dari nama berkasnya sebelum dikirim.`, 8000);
+    }catch(err){
+      const code = (err && err.code) || "unavailable";
+      toast(code === "declined"
+        ? "Ekspor dibatalkan. Hasil masih tersimpan, coba lagi kapan saja."
+        : `Ekspor gagal (${code}). Hasil masih tersimpan — coba lagi, atau buka `
+          + `halaman ini di komputer.`, 8000);
+    }
+    return;
+  }
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], {type:"application/x-ndjson"}));
+  a.download = name;
+  a.click();
+  sinceExport = 0;
+  toast(`${out.length} label diekspor.`);
+}
+
+/* --------------------------- wiring ---------------------------- */
+
+document.addEventListener("keydown", e=>{
+  if(!items.length || /input|textarea/i.test(e.target.tagName)) return;
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  if(e.key === "ArrowLeft"){  e.preventDefault(); go(-1); return; }
+  if(e.key === "ArrowRight"){ e.preventDefault(); go(1);  return; }
+  // Shift+R hops to the next parked item, wrapping round the list, so a
+  // hard call can be left and picked up later without hunting for it.
+  if(e.shiftKey && e.key === "R"){ e.preventDefault(); jump("unsure"); return; }
+  if(e.shiftKey) return;
+  if(view !== "item") return;
+  const k = e.key.toLowerCase();
+  if(k==="m") mark("metaphorical");
+  else if(k==="l") mark("literal");
+  else if(k==="s") mark("simile");
+  else if(k==="r") mark("unsure");
+  else if(k==="x") mark("bad");
+  else if(k==="u") clearLabel();
+  else if(k==="?" || k==="/") toggle("help");
+  else if(k==="k"){
+    const it = items[cur];
+    if(!it) return;
+    const r = kbbiCandidates(it.token);
+    if(r.length) kbbi(r[0]);
+  }
+});
+
+document.addEventListener("change", e=>{
+  // load the target list
+  if(e.target.id === "f"){
+    const nm = document.getElementById("nm");
+    const typed = nm ? nm.value.trim() : "";
+    // A name is required, not defaulted. Exports are named after it, so
+    // two people who both skipped it would write the same filename and
+    // the second would silently overwrite the first one's work.
+    if(!typed){
+      e.target.value = "";
+      if(nm){ nm.focus(); nm.style.borderColor = "var(--amber)"; }
+      toast("Isi nama Anda dulu — berkas hasil diberi nama sesuai itu, dan dua orang tanpa nama akan saling menimpa.", 6000);
+      return;
+    }
+    annotator = typed;
+    dataset = datasetFrom(e.target.files[0] && e.target.files[0].name);
+    const existing = localStorage.getItem(keyFor(annotator));
+    const fr = new FileReader();
+    fr.onload = () => {
+      const parsed = fr.result.split(/\r?\n/).filter(Boolean)
+        .map(l=>{ try{return JSON.parse(l)}catch(_){return null} }).filter(Boolean);
+      if(!parsed.length){ toast("Tidak ada butir yang terbaca di berkas itu."); return; }
+      items = parsed;
+      let at;
+      if(existing){
+        try{
+          const d = JSON.parse(existing);
+          labels = d.labels || {};
+          kbbiChecked = d.kbbiChecked || {};
+          at = d.cur;
+          toast(`Melanjutkan ${annotator} — ${Object.keys(labels).length} butir sudah selesai.`, 4000);
+        }catch(_){ labels = {}; kbbiChecked = {}; }
+      } else { labels = {}; kbbiChecked = {}; }
+      resumeAt(at); save(); render();
+    };
+    fr.readAsText(e.target.files[0]);
+  }
+  // restore labels from a previously exported file
+  if(e.target.id === "imp"){
+    const fr = new FileReader();
+    fr.onload = () => {
+      let n = 0;
+      fr.result.split(/\r?\n/).filter(Boolean).forEach(l=>{
+        try{
+          const r = JSON.parse(l);
+          if(r.target_id && r.label){
+            labels[r.target_id] = {label:r.label, ts:r.ts || Date.now(),
+                                   annotator:r.annotator || annotator};
+            if(r.kbbi_checked) kbbiChecked[r.target_id] = true;
+            if(!annotator && r.annotator) annotator = r.annotator;
+            n++;
+          }
+        }catch(_){}
+      });
+      if(!n){ toast("Tidak ditemukan label di berkas itu."); return; }
+      resumeAt(); save();
+      toast(`${n} label dipulihkan.`, 4000);
+      render();
+    };
+    fr.readAsText(e.target.files[0]);
+  }
+});
+
+// warn only if there is unexported work
+window.addEventListener("beforeunload", e=>{
+  if(items.length && sinceExport > 0){ e.preventDefault(); e.returnValue = ""; }
+});
+
+render();
+</script>
+</body>
+</html>
