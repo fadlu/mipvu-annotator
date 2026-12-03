@@ -27,13 +27,16 @@ their place and the tool behaves as it always did — one page, both ways.
 
 | Task | Items | Storage namespace | Export prefix |
 |------|------:|-------------------|---------------|
-| Calibration practice | 54 | `practice::` | `practice_` |
-| Gold benchmark, new items | 500 | *(default)* | `gold_` |
 | Gold benchmark, all items | 800 | *(default)* | `gold_` |
 | Training corrections, round 2 | 1,229 | `correct::` | `corrected_` |
 
-A hand-loaded file is routed by its name: one containing `correct`,
-`tiebreak` or `practice` takes that task, anything else the gold benchmark.
+Only the two live tasks are offered. Rounds that are already under way on
+sent-out files are not listed, so nobody can start one here and strand their
+progress in a second place.
+
+A hand-loaded file is still routed by its name, which covers any task not on
+the list: a filename containing `correct`, `tiebreak` or `practice` takes that
+task, anything else the gold benchmark.
 
 ## Data
 

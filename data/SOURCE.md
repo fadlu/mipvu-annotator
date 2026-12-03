@@ -40,7 +40,10 @@ full, and the gold and training splits share no poem, line or target.
 
 | File | Items | Task |
 |------|------:|------|
-| `practice_54.jsonl` | 54 | Calibration practice. Items the original panel split two–two; the adjudicated answers are held separately and are not in this repository. |
-| `targets_gold_new500.jsonl` | 500 | Gold benchmark, the items added in round two. |
 | `targets_gold_800.jsonl` | 800 | Gold benchmark, all items including the original 300. |
 | `targets_correct_round2.jsonl` | 1,229 | Training-set corrections selected by committee disagreement and soft-vote entropy. |
+
+Only the lists for tasks currently open here are published. Subsets of them
+used elsewhere — the 500 items added in round two, and the 54-item calibration
+practice set — are contained within `targets_gold_800.jsonl` and are not kept
+as separate files.
