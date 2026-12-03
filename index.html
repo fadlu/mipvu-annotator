@@ -939,6 +939,30 @@ const UPLOAD_EVERY = 25;   // also send quietly after this many new labels
 let sinceUpload = 0, uploadedAt = 0, uploadedN = 0;
 let uploading = false, uploadTarget = UPLOAD_EVERY;
 
+// A toast is the wrong place for a failure the annotator has to act on: it is
+// at the foot of the page and gone in seconds. This stays until dismissed.
+function banner(msg){
+  let el = document.getElementById("upbanner");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "upbanner";
+    el.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:9999;"
+      + "background:#7c2d12;color:#fff;font:13px/1.45 system-ui,sans-serif;"
+      + "padding:10px 40px 10px 14px;box-shadow:0 1px 6px rgba(0,0,0,.3)";
+    const x = document.createElement("button");
+    x.textContent = "×";
+    x.style.cssText = "position:absolute;right:8px;top:6px;background:none;"
+      + "border:0;color:#fff;font-size:20px;line-height:1;cursor:pointer";
+    x.onclick = () => el.remove();
+    el.appendChild(document.createElement("span")).id = "upbannertxt";
+    el.appendChild(x);
+    document.body.appendChild(el);
+  }
+  document.getElementById("upbannertxt").textContent =
+    "Pengiriman otomatis gagal: " + msg + " — berkas hasil ekspor harus "
+    + "Anda kirim sendiri lewat email. Tunjukkan pesan ini kalau bertanya.";
+}
+
 function uploadBody(){
   return JSON.stringify({
     key: UPLOAD_KEY, annotator, dataset,
@@ -1042,6 +1066,7 @@ async function exportJSON(){
     }catch(err){
       failed = ` Pengiriman otomatis gagal (${err.message}), jadi berkas ini `
              + `harus Anda kirim sendiri lewat email.`;
+      banner(err.message);
     }
   }
 
