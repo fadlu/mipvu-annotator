@@ -929,8 +929,8 @@ const TASKS = [
    sends it. Filled in, each batch goes to the Apps Script endpoint instead,
    and a failure falls back to writing the file. Every upload carries the whole
    session so far, so a dropped one costs nothing -- the next replaces it. */
-const UPLOAD_URL   = "";   // the Apps Script /exec URL
-const UPLOAD_KEY   = "";   // must equal SECRET in Code.gs
+const UPLOAD_URL   = "https://script.google.com/macros/s/AKfycbzGjxdFZJw88kC6SB-rBv0WiSTSFxC2U_1W3U0ecN77bkUu_JUnOIdgankgEZKy33z1qQ/exec";
+const UPLOAD_KEY   = "halobangapakabarinibuattesaja";   // must equal SECRET in Code.gs
 const UPLOAD_EVERY = 25;   // also send quietly after this many new labels
 
 // sinceUpload counts work NOT yet confirmed as received, so it falls only on a
