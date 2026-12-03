@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panduan Anotasi Metafora</title>
+<style>
+  @page { size: A4; margin: 13mm 12mm 10mm; }
+  :root{
+    --ink:#1a1a19; --mid:#44443e; --faint:#8a8980; --rule:#dcdbd4;
+    --indigo:#3b3f8f; --amber:#9a6b12; --wash:#f6f5f1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font:10.2px/1.46 "Helvetica Neue", Helvetica, Arial, "DejaVu Sans", sans-serif;
+    color:var(--ink); -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  h1{font:600 20px/1.1 Georgia,"DejaVu Serif",serif; margin:0 0 3px; letter-spacing:-.2px}
+  .sub{color:var(--mid); font-size:9.4px; margin:0 0 9px}
+  .sub b{color:var(--ink)}
+  .rule{border:0;border-top:1.2px solid var(--ink);margin:0 0 11px}
+
+  .cols{column-count:2; column-gap:9mm; column-fill:balance}
+  section{break-inside:avoid; margin:0 0 10px}
+  h2{
+    font:600 10.6px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;
+    margin:0 0 4px; display:flex; gap:6px; align-items:baseline;
+  }
+  .n{
+    flex:0 0 auto; width:13px; height:13px; border-radius:50%;
+    background:var(--ink); color:#fff; font-size:8px; font-weight:600;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  p{margin:0 0 5px; color:var(--mid)}
+  ol.steps{margin:0 0 5px; padding-left:15px; color:var(--mid)}
+  ol.steps li{margin:0 0 3px}
+  b,strong{color:var(--ink); font-weight:600}
+  code{
+    font:9.4px "SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+    background:var(--wash); padding:.5px 3px; border-radius:3px; color:var(--ink);
+  }
+  .url{
+    display:block; font:600 10.4px "SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+    color:var(--indigo); background:var(--wash); border:1px solid var(--rule);
+    border-radius:5px; padding:6px 7px; margin:0 0 5px; word-break:break-all;
+  }
+  .note{
+    border-left:2.5px solid var(--amber); padding:4px 0 4px 7px;
+    margin:5px 0 0; color:var(--mid); background:none;
+  }
+  .keys{list-style:none; margin:0 0 4px; padding:0}
+  .keys li{display:flex; gap:6px; margin:0 0 3.5px; color:var(--mid)}
+  .k{
+    flex:0 0 auto; width:14px; height:14px; border:1px solid var(--rule);
+    border-radius:3.5px; background:#fff; font:600 8.4px/1 "SF Mono",Menlo,monospace;
+    display:inline-flex; align-items:center; justify-content:center; color:var(--ink);
+  }
+  .line{
+    font:italic 11.6px/1.3 Georgia,"DejaVu Serif",serif; color:var(--ink);
+    background:var(--wash); border-radius:5px; padding:7px 8px; margin:0 0 5px;
+  }
+  .line u{text-decoration-thickness:1.6px; text-underline-offset:2.5px}
+  .send{
+    border:1.2px solid var(--ink); border-radius:6px; padding:7px 8px; margin:5px 0 0;
+  }
+  .send p{margin:0 0 3px}
+  .send p:last-child{margin:0}
+  .fname{
+    font:600 10px "SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+    color:var(--ink); display:block; margin:2px 0 4px; word-break:break-all;
+  }
+  footer{margin-top:3px}
+  .frule{border:0;border-top:1px solid var(--rule); margin:0 0 7px}
+  .fl{display:flex; gap:7px; margin:0 0 5px; break-inside:avoid}
+  .fn{
+    flex:0 0 auto; width:12.5px; height:12.5px; border-radius:50%;
+    border:1.2px solid var(--ink); font:600 7.6px/1 sans-serif; color:var(--ink);
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .fl p{margin:0; font-size:9.5px}
+  .tail{color:var(--faint); font-size:9px; margin:5px 0 0; text-align:center}
+</style>
+</head>
+<body>
+
+<h1>Panduan Anotasi Metafora</h1>
+<p class="sub">Menilai kata demi kata dalam puisi Indonesia &nbsp;·&nbsp; sekitar satu jam
+untuk 300 butir, jadi set penuh 800 butir kira-kira dua setengah jam &mdash;
+<b>boleh dicicil berapa kali pun</b>.</p>
+<hr class="rule">
+
+<div class="cols">
+
+<section>
+  <h2><span class="n">1</span> Buka tautannya</h2>
+  <span class="url">fadlu.github.io/mipvu-annotator</span>
+  <p>Bisa di ponsel atau komputer, pakai Chrome, Edge, atau Safari. Tidak ada yang
+     perlu dipasang dan tidak ada berkas yang perlu diunduh.</p>
+  <div class="note"><b>Simpan tautannya.</b> Anda akan membukanya lagi tiap sesi, dan
+     harus lewat tautan yang sama persis — di situlah kemajuan Anda tersimpan.</div>
+</section>
+
+<section>
+  <h2><span class="n">2</span> Mulai</h2>
+  <ol class="steps">
+    <li><b>Ketik nama Anda.</b> Wajib diisi, dan pakai nama yang berbeda dari anotator
+        lain — nama berkas hasil diambil dari situ.</li>
+    <li>Tekan tombol <b>Set emas &mdash; 800 penuh</b>.</li>
+  </ol>
+  <p>Butirnya langsung termuat, tidak perlu memilih berkas apa pun. Kalau Anda diberi
+     tahu tugas yang berbeda, tekan tombol itu saja.</p>
+</section>
+
+<section>
+  <h2><span class="n">3</span> Mulai menilai</h2>
+  <p>Anda akan melihat satu baris puisi dengan satu kata bergaris bawah:</p>
+  <p class="line">Mendung gelap <u>menyelimuti</u> hati</p>
+  <p>Pertanyaannya hanya satu: apakah kata yang bergaris bawah itu dipakai secara
+     metaforis di sini? Abaikan kata lain di baris tersebut.</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span> Tombolnya</h2>
+  <ul class="keys">
+    <li><span class="k">M</span><span><b>Metaphorical</b> — maknanya di sini berbeda
+        dari makna dasarnya yang lebih konkret, dan Anda memahaminya lewat perbandingan
+        dengan makna dasar itu.</span></li>
+    <li><span class="k">L</span><span><b>Literal</b> — maknanya di sini memang makna
+        dasarnya.</span></li>
+    <li><span class="k">S</span><span><b>Simile</b> — kata ini berada di dalam
+        perbandingan: sesudah <i>seperti, bagai, bak, laksana, ibarat, seakan,
+        seolah</i>.</span></li>
+    <li><span class="k">R</span><span><b>Unsure</b> — benar-benar tidak bisa
+        memutuskan. Pakai ini, jangan menebak.</span></li>
+    <li><span class="k">X</span><span><b>Bad item</b> — kata targetnya rusak, potongan,
+        atau bukan bahasa Indonesia.</span></li>
+  </ul>
+  <p>Tombol lain: <code>←</code> <code>→</code> pindah butir · <code>U</code> hapus
+     jawaban · <code>K</code> buka KBBI · <code>?</code> sembunyikan bantuan. Jawaban
+     lama boleh diubah kapan saja.</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span> Kalau ragu soal makna dasar</h2>
+  <p>Tekan <code>K</code>, atau ketuk salah satu chip akar kata di bawah tombol. Akar
+     katanya otomatis tersalin ke papan klip — jadi kalau tautan KBBI tidak mau terbuka,
+     tinggal tempel saja di KBBI yang biasa Anda pakai.</p>
+  <div class="note">Salah ketik dan spasi hilang di korpus itu wajar
+     (<i>brharap</i>, <i>trkadang</i>). Itu <b>bukan</b> Bad item. Patokannya: masih
+     bisakah Anda menangkap makna kata targetnya? Kalau ya, nilai biasa saja.</div>
+</section>
+
+<section>
+  <h2><span class="n">6</span> Menyimpan dan mengirim</h2>
+  <p>Pekerjaan tersimpan otomatis setiap kali Anda menjawab. Tab boleh ditutup,
+     lanjutkan kapan saja lewat tautan yang sama.</p>
+  <div class="send">
+    <p><b>Di akhir setiap sesi, tekan Ekspor.</b> Satu berkas masuk ke folder
+       <i>Downloads</i>, namanya:</p>
+    <span class="fname">gold_&lt;nama Anda&gt;.jsonl.txt</span>
+    <p><b>Kirim berkas itu apa adanya</b> — jangan diganti namanya, jangan dibuka,
+       jangan diedit. Akhiran <code>.txt</code> memang begitu, biar saja.</p>
+    <p>Kirim setiap selesai satu sesi, bukan hanya di akhir. Yang terakhir sudah
+       memuat semuanya.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <hr class="frule">
+  <div class="fl"><span class="fn">1</span><p><b>Jangan menebak.</b> “Unsure” adalah
+    jawaban yang sah dan justru berguna. Tebakan merusak hitungan kesepakatan
+    antar-anotator.</p></div>
+  <div class="fl"><span class="fn">2</span><p><b>Nilai hanya kata yang bergaris
+    bawah</b>, bukan keseluruhan barisnya. Barisnya boleh saja puitis tanpa membuat
+    kata itu metaforis.</p></div>
+  <div class="fl"><span class="fn">3</span><p><b>Ekspor setiap selesai satu sesi.</b>
+    Penyimpanan peramban bukan cadangan — membersihkan data situs atau memakai mode
+    penyamaran akan menghapusnya.</p></div>
+  <p class="tail">Ada yang tidak jalan? Kirim tangkapan layarnya, jangan dipaksa diterka.</p>
+</footer>
+
+</body>
+</html>

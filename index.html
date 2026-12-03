@@ -754,7 +754,8 @@ function startScreen(){
       ${TASKS.map(t=>`<button class="btn task" data-task="${t.file}" data-ds="${t.ds}"
         >${esc(t.name)} <span class="pace">· ${t.n} butir</span></button>`).join("")}
       <p class="help" style="margin:10px 0 0">Tekan satu, dan butir-butirnya langsung
-        dimuat. Tidak perlu berkas apa pun.</p>
+        dimuat. Tidak perlu berkas apa pun. &nbsp;<a href="Panduan_Anotasi.pdf"
+        target="_blank" rel="noopener">Baca panduannya →</a></p>
     </div>
     <details class="fld"><summary class="pace">atau muat berkas sendiri</summary>
       <input type="file" id="f" accept=".jsonl,.json,.txt" style="margin-top:10px">
@@ -795,8 +796,19 @@ function finished(n){
       ? `${n-pending} dari ${n} butir sudah dinilai`
       : `Selesai &mdash; ${n} butir dinilai`}</h2>
     <p class="sub">${pending
-      ? "Berhenti di sini kapan saja; sisanya menunggu di tempatnya."
-      : "Ekspor berkasnya ke <code>data/final/</code>, lalu lanjutkan di notebook 06."}</p>
+      ? "Berhenti di sini kapan saja; sisanya menunggu di tempatnya. Tekan <b>Ekspor hasil</b> dulu sebelum menutup, lalu kirimkan berkasnya ke Fadli."
+      : "Tinggal satu langkah lagi: tekan <b>Ekspor hasil</b>, lalu kirimkan berkasnya ke Fadli."}</p>
+
+    <div class="help" style="margin:16px 0">
+      <p><b>Hasil Anda tidak terkirim sendiri.</b> Halaman ini tidak punya server —
+         menekan <b>Ekspor hasil</b> hanya menyimpan berkas ke perangkat Anda, biasanya
+         ke folder <i>Download</i>. Berkas itu baru sampai ke Fadli kalau Anda
+         mengirimkannya lewat WhatsApp atau surel.</p>
+      <p><b>Nama berkasnya berakhiran <code>.txt</code></b> kalau halaman ini dibuka lewat
+         tautan — misalnya <code>${esc(({correct:"corrected",practice:"practice"}[dataset]||"gold")
+         + "_" + (annotator||"nama").replace(/\W+/g,"_"))}.jsonl.txt</code>. Kirim apa adanya;
+         Fadli yang akan membetulkan namanya.</p>
+    </div>
 
     <div class="stats">
       <div><b>${c("metaphorical")}</b><span>metaphorical</span></div>
@@ -932,8 +944,8 @@ async function exportJSON(){
     try{
       await HOST.save({filename: name + ".txt", data: body});
       sinceExport = 0;
-      toast(`${out.length} label diekspor sebagai ${name}.txt — buang akhiran `
-            + `.txt dari nama berkasnya sebelum dikirim.`, 8000);
+      toast(`${out.length} label diekspor sebagai ${name}.txt — ada di folder Downloads. `
+            + `Kirimkan berkas itu apa adanya, tanpa diganti nama atau diedit.`, 9000);
     }catch(err){
       const code = (err && err.code) || "unavailable";
       toast(code === "declined"
