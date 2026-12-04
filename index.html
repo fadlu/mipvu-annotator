@@ -181,6 +181,25 @@
          color:var(--paper);padding:11px 18px;border-radius:8px;font-size:13.5px;z-index:50;
          max-width:min(460px,90vw);box-shadow:0 8px 30px rgba(0,0,0,.22)}
 
+  /* Sending runs at the top so it never collides with the toast that reports
+     the outcome at the bottom. The bar is deliberately indeterminate: the
+     page cannot read how far a no-cors upload has got, and a bar that
+     invented a percentage would be lying about something that matters. */
+  #sending{position:fixed;left:0;right:0;top:0;z-index:9998;background:var(--ink);
+           color:var(--paper);padding:10px 14px 12px;font-size:13px;
+           box-shadow:0 2px 10px rgba(0,0,0,.28)}
+  #sending .lbl{display:block;margin:0 0 7px}
+  #sending .trk{height:3px;border-radius:2px;background:rgba(127,127,127,.35);
+                overflow:hidden}
+  #sending .bar{height:100%;width:38%;border-radius:2px;background:currentColor;
+                animation:sendslide 1.15s ease-in-out infinite}
+  @keyframes sendslide{
+    0%{transform:translateX(-105%)} 100%{transform:translateX(270%)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #sending .bar{animation:none;width:100%;opacity:.55}
+  }
+
   @media (max-width:600px){
     .wrap{padding:0 16px 90px} .shell{padding-left:18px}
     .v.now{font-size:24px} .v{font-size:16px} .stanza{min-height:176px}
@@ -578,8 +597,12 @@ function render(){
   fill.style.height = (100*done/n) + "%";
   const TASK = {gold:"", tiebreak:" · tiebreak", correct:" · koreksi latih",
                 practice:" · latihan"};
+  // The count of what the server has confirmed stays on screen. A toast says
+  // it once and goes; this answers "did my work actually get through" at any
+  // moment, including after a quiet background send the annotator never saw.
   document.getElementById("who").textContent =
-    (annotator ? " · " + annotator : "") + (TASK[dataset] || "");
+    (annotator ? " · " + annotator : "") + (TASK[dataset] || "")
+    + (uploadedN ? ` · ${uploadedN} terkirim` : "");
   const pace = paceText(pending);
   document.getElementById("tally").innerHTML =
     `<b>${done}</b>/${n}${pace ? ` <span class="pace">${pace}</span>` : ""}`;
@@ -939,6 +962,34 @@ const UPLOAD_EVERY = 25;   // also send quietly after this many new labels
 let sinceUpload = 0, uploadedAt = 0, uploadedN = 0;
 let uploading = false, uploadTarget = UPLOAD_EVERY;
 
+// Shows what the send is doing. Called with false to clear it.
+function sending(msg){
+  let el = document.getElementById("sending");
+  if(!msg){ if(el) el.remove(); return; }
+  if(!el){
+    el = document.createElement("div");
+    el.id = "sending";
+    el.innerHTML = '<span class="lbl"></span><div class="trk"><div class="bar"></div></div>';
+    document.body.appendChild(el);
+  }
+  el.querySelector(".lbl").textContent = msg;
+}
+
+// Both Ekspor buttons, held shut for the duration. A second press mid-send
+// would start a parallel upload of the same session and leave the annotator
+// watching two confirmations race each other.
+function busyExport(on){
+  document.querySelectorAll('button[onclick="exportJSON()"]').forEach(b=>{
+    if(on){
+      if(b.dataset.was === undefined) b.dataset.was = b.textContent;
+      b.textContent = "Mengirim…"; b.disabled = true;
+    }else{
+      if(b.dataset.was !== undefined){ b.textContent = b.dataset.was; delete b.dataset.was; }
+      b.disabled = false;
+    }
+  });
+}
+
 // A toast is the wrong place for a failure the annotator has to act on: it is
 // at the foot of the page and gone in seconds. This stays until dismissed.
 function banner(msg){
@@ -1004,16 +1055,19 @@ function jsonp(url, ms = 15000){
    the server's own count of what it stored, which is stronger evidence than a
    200 would have been: it proves the write landed, not merely that the request
    arrived. A short count is treated as a failure. */
-async function sendToServer(){
+async function sendToServer(onStep){
+  const step = onStep || (()=>{});
   const payload = uploadBody();
   const n = JSON.parse(payload).labels.length;
 
+  step(`Mengirim ${n} label…`);
   await fetch(UPLOAD_URL, {
     method:"POST", mode:"no-cors",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
     body: payload
   });
 
+  step("Memastikan hasil sudah tersimpan…");
   const res = await jsonp(UPLOAD_URL
     + "?key="   + encodeURIComponent(UPLOAD_KEY)
     + "&count=" + encodeURIComponent(annotator)
@@ -1057,16 +1111,20 @@ async function exportJSON(){
   // have to send it. Every message below ends with this instead.
   let failed = "";
   if(UPLOAD_URL){
+    busyExport(true);
     try{
-      await sendToServer();
+      await sendToServer(sending);
       sinceExport = 0; sinceUpload = 0;
       toast(`${out.length} label terkirim. Tidak perlu mengirim berkas apa pun.`, 6000);
-      render();
       return;
     }catch(err){
       failed = ` Pengiriman otomatis gagal (${err.message}), jadi berkas ini `
              + `harus Anda kirim sendiri lewat email.`;
       banner(err.message);
+    }finally{
+      sending(false);
+      busyExport(false);
+      render();
     }
   }
 
