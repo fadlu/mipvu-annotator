@@ -248,6 +248,7 @@ function datasetFrom(name){
   if(f.includes("correct"))  return "correct";
   if(f.includes("tiebreak")) return "tiebreak";
   if(f.includes("practice")) return "practice";
+  if(f.includes("recheck"))  return "recheck";
   return "gold";
 }
 // "gold" keeps the original key shape so sessions saved before this change
@@ -596,7 +597,7 @@ function render(){
   const unsure  = countBy(l => l === "unsure");
   fill.style.height = (100*done/n) + "%";
   const TASK = {gold:"", tiebreak:" · tiebreak", correct:" · koreksi latih",
-                practice:" · latihan"};
+                practice:" · latihan", recheck:" · tinjau ulang"};
   // The count of what the server has confirmed stays on screen. A toast says
   // it once and goes; this answers "did my work actually get through" at any
   // moment, including after a quiet background send the annotator never saw.
@@ -945,6 +946,7 @@ const BUNDLED = location.protocol === "http:" || location.protocol === "https:";
 const TASKS = [
   {name:"Set emas — 800 penuh",file:"targets_gold_800.jsonl",      ds:"gold",    n:800},
   {name:"Koreksi latih — ronde 2", file:"targets_correct_round2.jsonl", ds:"correct", n:1229},
+  {name:"Tinjau ulang", file:"targets_recheck_300.jsonl", ds:"recheck", n:300},
 ];
 
 /* Optional auto-upload. Leave UPLOAD_URL empty and everything below is inert:
@@ -1129,7 +1131,7 @@ async function exportJSON(){
   }
 
   const body = out.map(o=>JSON.stringify(o)).join("\n");
-  const stem = {correct:"corrected", practice:"practice"}[dataset] || "gold";
+  const stem = {correct:"corrected", practice:"practice", recheck:"recheck"}[dataset] || "gold";
   const name = `${stem}_${(annotator||"anon").replace(/\W+/g,"_")}.jsonl`;
 
   if(HOST === undefined) await hostReady;
